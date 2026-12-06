@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Peekbox</string>
+    <string name="permission_needed">LINEとInstagramの通知を読み取るために「通知へのアクセス」の許可が必要です。下のボタンから「Peekbox」をオンにしてください。</string>
+    <string name="empty_new">新着はありません。\n\nタップ：確認済みにする\n長押し：LINE / Instagramを開く</string>
+</resources>

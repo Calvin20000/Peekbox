@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_all_read"
+        android:title="すべて確認済み"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_excluded"
+        android:title="除外ログ"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_settings"
+        android:title="フィルター設定"
+        app:showAsAction="never" />
+</menu>

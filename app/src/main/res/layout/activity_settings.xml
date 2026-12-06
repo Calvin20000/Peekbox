@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sw_strict"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="メッセージ以外の通知を除外（推奨）" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="Instagramのおすすめ・いいね、LINE VOOMなど、チャット以外の通知を除きます。" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sw_allow_only"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="「常に残す」の人だけ表示する" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="オンにすると、下のリストにいない送信者はすべて除外されます（いちばん確実に宣伝を消せる方式）。" />
+
+        <TextView
+            style="@style/Label"
+            android:text="常に残す（友だち・家族など）" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="ここに入れた人はキーワードに関係なく必ず新着に残ります。" />
+
+        <EditText
+            android:id="@+id/et_allow"
+            style="@style/MultiInput"
+            android:hint="1行に1人（LINEの表示名やInstagramのユーザー名）" />
+
+        <TextView
+            style="@style/Label"
+            android:text="除外する送信者" />
+
+        <EditText
+            android:id="@+id/et_block"
+            style="@style/MultiInput"
+            android:hint="1行に1つ" />
+
+        <TextView
+            style="@style/Label"
+            android:text="除外キーワード（本文に含まれていたら除外）" />
+
+        <EditText
+            android:id="@+id/et_keywords"
+            style="@style/MultiInput"
+            android:hint="1行に1つ" />
+
+        <TextView
+            style="@style/Hint"
+            android:layout_marginTop="8dp"
+            android:text="名前は部分一致です。完全一致にしたいときは先頭に「=」を付けます（例: =LINE）。" />
+
+        <Button
+            android:id="@+id/btn_save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="保存" />
+
+        <Button
+            android:id="@+id/btn_reset"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="除外リストを初期値に戻す" />
+    </LinearLayout>
+</ScrollView>
