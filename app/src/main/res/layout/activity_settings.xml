@@ -9,6 +9,47 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <TextView
+            style="@style/Label"
+            android:layout_marginTop="0dp"
+            android:text="読み込むアプリ" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sw_app_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="LINE" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sw_app_insta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Instagram" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sw_app_gmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Gmail" />
+
+        <TextView
+            style="@style/Label"
+            android:text="お知らせ" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sw_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="新着のまとめ通知を出す" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="「新着3件」のような音の出ない通知を1つだけ表示します。音を鳴らしたい場合は、スマホの設定 → アプリ → Peekbox → 通知 で変更できます。" />
+
+        <TextView
+            style="@style/Label"
+            android:text="宣伝の除外" />
+
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/sw_strict"
             android:layout_width="match_parent"
@@ -41,7 +82,7 @@
         <EditText
             android:id="@+id/et_allow"
             style="@style/MultiInput"
-            android:hint="1行に1人（LINEの表示名やInstagramのユーザー名）" />
+            android:hint="1行に1人（LINEの表示名、Instagramのユーザー名、Gmailの差出人名）" />
 
         <TextView
             style="@style/Label"
@@ -54,7 +95,7 @@
 
         <TextView
             style="@style/Label"
-            android:text="除外キーワード（本文に含まれていたら除外）" />
+            android:text="除外キーワード（本文・件名に含まれていたら除外）" />
 
         <EditText
             android:id="@+id/et_keywords"

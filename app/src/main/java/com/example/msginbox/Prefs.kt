@@ -3,6 +3,7 @@ package com.example.msginbox
 import android.content.Context
 
 data class FilterConfig(
+    val enabledApps: Set<String>,
     val strictType: Boolean,
     val allowOnly: Boolean,
     val allow: List<String>,
@@ -17,6 +18,7 @@ object Prefs {
     private const val K_ALLOW = "allow_list"
     private const val K_BLOCK = "block_senders"
     private const val K_KEYWORDS = "block_keywords"
+    private const val K_SUMMARY = "summary_notification"
 
     val DEFAULT_BLOCK = listOf(
         "=LINE",
@@ -37,38 +39,36 @@ object Prefs {
     private fun lines(s: String?): List<String> =
         (s ?: "").split("\n").map { it.trim() }.filter { it.isNotEmpty() }
 
-    fun loadRaw(ctx: Context): Map<String, String> {
-        val p = prefs(ctx)
-        return mapOf(
-            K_ALLOW to (p.getString(K_ALLOW, "") ?: ""),
-            K_BLOCK to (p.getString(K_BLOCK, DEFAULT_BLOCK) ?: DEFAULT_BLOCK),
-            K_KEYWORDS to (p.getString(K_KEYWORDS, DEFAULT_KEYWORDS) ?: DEFAULT_KEYWORDS),
-        )
-    }
-
-    fun load(ctx: Context): FilterConfig {
-        val p = prefs(ctx)
-        val raw = loadRaw(ctx)
-        return FilterConfig(
-            strictType = p.getBoolean(K_STRICT, true),
-            allowOnly = p.getBoolean(K_ALLOW_ONLY, false),
-            allow = lines(raw[K_ALLOW]),
-            blockSenders = lines(raw[K_BLOCK]),
-            keywords = lines(raw[K_KEYWORDS]),
-        )
-    }
-
+    fun appEnabled(ctx: Context, pkg: String) = prefs(ctx).getBoolean("app_$pkg", true)
+    fun summary(ctx: Context) = prefs(ctx).getBoolean(K_SUMMARY, true)
     fun strict(ctx: Context) = prefs(ctx).getBoolean(K_STRICT, true)
     fun allowOnly(ctx: Context) = prefs(ctx).getBoolean(K_ALLOW_ONLY, false)
-    fun allowText(ctx: Context) = loadRaw(ctx)[K_ALLOW] ?: ""
-    fun blockText(ctx: Context) = loadRaw(ctx)[K_BLOCK] ?: ""
-    fun keywordText(ctx: Context) = loadRaw(ctx)[K_KEYWORDS] ?: ""
+    fun allowText(ctx: Context) = prefs(ctx).getString(K_ALLOW, "") ?: ""
+    fun blockText(ctx: Context) = prefs(ctx).getString(K_BLOCK, DEFAULT_BLOCK) ?: DEFAULT_BLOCK
+    fun keywordText(ctx: Context) = prefs(ctx).getString(K_KEYWORDS, DEFAULT_KEYWORDS) ?: DEFAULT_KEYWORDS
+
+    fun load(ctx: Context): FilterConfig = FilterConfig(
+        enabledApps = FilterEngine.TARGETS.filter { appEnabled(ctx, it) }.toSet(),
+        strictType = strict(ctx),
+        allowOnly = allowOnly(ctx),
+        allow = lines(allowText(ctx)),
+        blockSenders = lines(blockText(ctx)),
+        keywords = lines(keywordText(ctx)),
+    )
 
     fun save(
-        ctx: Context, strict: Boolean, allowOnly: Boolean,
-        allow: String, block: String, keywords: String,
+        ctx: Context,
+        apps: Map<String, Boolean>,
+        summary: Boolean,
+        strict: Boolean,
+        allowOnly: Boolean,
+        allow: String,
+        block: String,
+        keywords: String,
     ) {
-        prefs(ctx).edit()
+        val e = prefs(ctx).edit()
+        apps.forEach { (pkg, on) -> e.putBoolean("app_$pkg", on) }
+        e.putBoolean(K_SUMMARY, summary)
             .putBoolean(K_STRICT, strict)
             .putBoolean(K_ALLOW_ONLY, allowOnly)
             .putString(K_ALLOW, allow.trim())

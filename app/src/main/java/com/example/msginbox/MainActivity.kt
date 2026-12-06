@@ -1,9 +1,12 @@
 package com.example.msginbox
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Menu
@@ -13,6 +16,7 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -47,20 +51,37 @@ class MainActivity : AppCompatActivity() {
         adapter = MsgAdapter(
             showReason = false,
             onClick = { markRead(it) },
-            onLongClick = { openSourceApp(this, it.app) },
+            onLongClick = { openChat(it) },
         )
         list = findViewById(R.id.list)
         list.layoutManager = LinearLayoutManager(this)
         list.adapter = adapter
 
         db.purgeOld(30)
+
+        // まとめ通知を出すための許可（Android 13以降）
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(
+                this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 10
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        Updates.changed(this)
     }
 
     override fun onStart() {
         super.onStart()
         ContextCompat.registerReceiver(
             this, receiver,
-            IntentFilter(InboxListenerService.ACTION_UPDATED),
+            IntentFilter(Updates.ACTION_UPDATED),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         refresh()
@@ -85,13 +106,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun markRead(msg: Msg) {
         db.setStatus(msg.id, MessageDb.READ)
+        Updates.changed(this)
         refresh()
         Snackbar.make(list, "確認済みにしました", Snackbar.LENGTH_LONG)
             .setAction("元に戻す") {
                 db.setStatus(msg.id, MessageDb.NEW)
+                Updates.changed(this)
                 refresh()
             }
             .show()
+    }
+
+    /** 長押し：該当のトーク・メールを開く（開くと相手側に既読が付く） */
+    private fun openChat(msg: Msg) {
+        ChatLinks.open(this, msg)
+        db.setStatus(msg.id, MessageDb.READ)
+        Updates.changed(this)
+        refresh()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -106,6 +137,7 @@ class MainActivity : AppCompatActivity() {
                     .setMessage("新着をすべて確認済みにしますか？")
                     .setPositiveButton("すべて確認済み") { _, _ ->
                         db.markAllRead()
+                        Updates.changed(this)
                         refresh()
                     }
                     .setNegativeButton("キャンセル", null)

@@ -41,13 +41,12 @@ class MsgAdapter(
 
     override fun onBindViewHolder(h: VH, position: Int) {
         val m = items[position]
-        val isLine = m.app == FilterEngine.LINE
-        h.app.text = if (isLine) "LINE" else "Instagram"
-        h.app.backgroundTintList = ColorStateList.valueOf(
-            Color.parseColor(if (isLine) "#06C755" else "#E1306C")
-        )
+        h.app.text = FilterEngine.label(m.app)
+        h.app.backgroundTintList = ColorStateList.valueOf(Color.parseColor(FilterEngine.color(m.app)))
         h.sender.text = m.sender
-        if (!m.conv.isNullOrBlank() && m.conv != m.sender) {
+        if (!m.conv.isNullOrBlank() && m.conv != m.sender &&
+            !m.conv.equals(FilterEngine.label(m.app), ignoreCase = true)
+        ) {
             h.conv.text = m.conv
             h.conv.visibility = View.VISIBLE
         } else {

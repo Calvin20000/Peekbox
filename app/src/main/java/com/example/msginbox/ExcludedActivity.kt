@@ -53,6 +53,7 @@ class ExcludedActivity : AppCompatActivity() {
             .setItems(options) { _, which ->
                 db.setStatus(m.id, MessageDb.NEW)
                 if (which == 1) Prefs.addAllow(this, m.sender)
+                Updates.changed(this)
                 refresh()
                 val msg = if (which == 1) "新着に戻し、「常に残す」に追加しました" else "新着に戻しました"
                 Snackbar.make(list, msg, Snackbar.LENGTH_SHORT).show()

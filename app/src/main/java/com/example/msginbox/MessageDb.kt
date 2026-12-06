@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper
 
 data class Msg(
     val id: Long,
+    val dkey: String,
     val app: String,
     val conv: String?,
     val sender: String,
@@ -73,26 +74,32 @@ class MessageDb private constructor(ctx: Context) :
     fun list(status: Int, limit: Int = 500): List<Msg> {
         val out = mutableListOf<Msg>()
         readableDatabase.rawQuery(
-            "SELECT id, app, conv, sender, body, time, status, reason, channel " +
+            "SELECT id, dkey, app, conv, sender, body, time, status, reason, channel " +
                 "FROM msg WHERE status = ? ORDER BY time DESC LIMIT $limit",
             arrayOf(status.toString())
         ).use { c ->
             while (c.moveToNext()) {
                 out += Msg(
                     id = c.getLong(0),
-                    app = c.getString(1),
-                    conv = if (c.isNull(2)) null else c.getString(2),
-                    sender = c.getString(3),
-                    body = c.getString(4),
-                    time = c.getLong(5),
-                    status = c.getInt(6),
-                    reason = if (c.isNull(7)) null else c.getString(7),
-                    channel = if (c.isNull(8)) null else c.getString(8),
+                    dkey = c.getString(1),
+                    app = c.getString(2),
+                    conv = if (c.isNull(3)) null else c.getString(3),
+                    sender = c.getString(4),
+                    body = c.getString(5),
+                    time = c.getLong(6),
+                    status = c.getInt(7),
+                    reason = if (c.isNull(8)) null else c.getString(8),
+                    channel = if (c.isNull(9)) null else c.getString(9),
                 )
             }
         }
         return out
     }
+
+    fun countNew(): Int =
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM msg WHERE status = $NEW", null).use { c ->
+            if (c.moveToFirst()) c.getInt(0) else 0
+        }
 
     fun setStatus(id: Long, status: Int) {
         writableDatabase.execSQL(
@@ -101,16 +108,14 @@ class MessageDb private constructor(ctx: Context) :
     }
 
     fun markAllRead() {
-        writableDatabase.execSQL(
-            "UPDATE msg SET status = $READ WHERE status = $NEW"
-        )
+        writableDatabase.execSQL("UPDATE msg SET status = $READ WHERE status = $NEW")
     }
 
     fun clearExcluded() {
         writableDatabase.execSQL("DELETE FROM msg WHERE status = $EXCLUDED")
     }
 
-    /** 確認済み・除外済みで古いものを削除（重複判定用の記録も兼ねるので新着は消さない） */
+    /** 確認済み・除外済みで古いものを削除（新着は消さない） */
     fun purgeOld(days: Int) {
         val limit = System.currentTimeMillis() - days * 24L * 60 * 60 * 1000
         writableDatabase.execSQL(
